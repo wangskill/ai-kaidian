@@ -1,13 +1,13 @@
-# 🏪 AI Shop Site Evaluator（AI 实体店开店选址评估与生死账沙盘 Skill）
+# 🏪 AI开店 (ai-kaidian)（AI 实体店开店选址评估与生死账沙盘 Skill）
 
 > **随手截一张高德/百度地图红框点位图，AI 自动穿透周边 500m 小区房价户数、大商场“灯下黑虹吸陷阱”与同行咽喉卡位，算出 11 大细分业态红黑评分榜、精确到个位数的每日保本单量（UE 生死账），并一键生成「交互式商业算账沙盘 HTML + 标准四表 Excel」！**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
-[![Zero Dependencies](https://img.shields.io/badge/Python_Dependencies-Zero_(Stdlib_Only)-38bdf8.svg)](skills/shop-site-evaluator/scripts/build_site_deliverables.py)
-[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Claude_Code_%7C_Antigravity_%7C_Cursor_%7C_Codex-f59e0b.svg)](skills/shop-site-evaluator/SKILL.md)
+[![Zero Dependencies](https://img.shields.io/badge/Python_Dependencies-Zero_(Stdlib_Only)-38bdf8.svg)](skills/ai-kaidian/scripts/build_site_deliverables.py)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Claude_Code_%7C_Antigravity_%7C_Cursor_%7C_Codex-f59e0b.svg)](skills/ai-kaidian/SKILL.md)
 
 🌐 **免安装在线交互 Demo（点击直接体验「杭州西溪·双龙街239号」3D 实景沙盘与实时回本算账滑块）**：  
-👉 **[https://wheng5607-cloud.github.io/ai-shop-site-evaluator/](https://wheng5607-cloud.github.io/ai-shop-site-evaluator/)**
+👉 **[https://wheng5607-cloud.github.io/ai-kaidian/](https://wheng5607-cloud.github.io/ai-kaidian/)**
 
 ---
 
@@ -32,14 +32,14 @@
 
 **方法 A（通过 `skills` CLI 一键安装）：**
 ```bash
-npx skills add wheng5607-cloud/ai-shop-site-evaluator
+npx skills add wheng5607-cloud/ai-kaidian
 ```
 
 **方法 B（直接克隆挂载到本机全局 Skills 目录，零配置即插即用）：**
 ```bash
-git clone https://github.com/wheng5607-cloud/ai-shop-site-evaluator.git
+git clone https://github.com/wheng5607-cloud/ai-kaidian.git
 mkdir -p ~/.agents/skills
-cp -R ai-shop-site-evaluator/skills/shop-site-evaluator ~/.agents/skills/
+cp -R ai-kaidian/skills/ai-kaidian ~/.agents/skills/
 ```
 
 安装完成后，直接在你的 Agent 对话框里**拖入任意街角的高德/百度地图截图（画个红框标出铺位）**，输入：
@@ -87,7 +87,7 @@ Agent 会自动联网穿透周边真实小区房价与竞品分布，并调用�
 本仓库内置的交付物生成引擎**仅使用 Python 3 标准库**（无需 `pip install openpyxl` 或 `pandas`）：
 
 ```bash
-python3 skills/shop-site-evaluator/scripts/build_site_deliverables.py \
+python3 skills/ai-kaidian/scripts/build_site_deliverables.py \
   --input examples/hangzhou-xixi-shuanglong239/04-选址评估结构化数据包.json \
   --out-dir ./output_demo \
   --prefix "杭州双龙街239号"
@@ -98,7 +98,7 @@ python3 skills/shop-site-evaluator/scripts/build_site_deliverables.py \
 ## 📂 仓库目录结构与完整实测标杆案例
 
 ```text
-ai-shop-site-evaluator/
+ai-kaidian/
 ├── docs/                                         # 在线交互沙盘 Demo（GitHub Pages 静态站点）
 │   ├── index.html                                # 双龙街239号 3D实景商业沙盘与实时回本算账器
 │   ├── amap_raw.jpg                              # 输入：高德原始红框截图
@@ -111,7 +111,7 @@ ai-shop-site-evaluator/
 │       ├── 04-选址评估结构化数据包.json
 │       └── 05-街区实景还原视频分镜与口播讲解稿.md
 └── skills/
-    └── shop-site-evaluator/                      # 核心通用 Agent Skill
+    └── ai-kaidian/                      # 核心通用 Agent Skill
         ├── SKILL.md                              # 选址总监6步SOP、五维评分公式与单店UE生死账规程
         ├── templates/sandbox_template.html       # 通用交互式商业沙盘与实时算账 HTML 模板
         └── scripts/
