@@ -7,7 +7,7 @@
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-Claude_Code_%7C_Antigravity_%7C_Cursor_%7C_Codex-f59e0b.svg)](skills/ai-kaidian/SKILL.md)
 
 🌐 **免安装在线交互 Demo（点击直接体验「杭州西溪·双龙街239号」3D 实景沙盘与实时回本算账滑块）**：  
-👉 **[https://wheng5607-cloud.github.io/ai-kaidian/](https://wheng5607-cloud.github.io/ai-kaidian/)**
+👉 **[https://wangskill.github.io/ai-kaidian/](https://wangskill.github.io/ai-kaidian/)**
 
 ---
 
@@ -32,12 +32,12 @@
 
 **方法 A（通过 `skills` CLI 一键安装）：**
 ```bash
-npx skills add wheng5607-cloud/ai-kaidian
+npx skills add wangskill/ai-kaidian
 ```
 
 **方法 B（直接克隆挂载到本机全局 Skills 目录，零配置即插即用）：**
 ```bash
-git clone https://github.com/wheng5607-cloud/ai-kaidian.git
+git clone https://github.com/wangskill/ai-kaidian.git
 mkdir -p ~/.agents/skills
 cp -R ai-kaidian/skills/ai-kaidian ~/.agents/skills/
 ```
