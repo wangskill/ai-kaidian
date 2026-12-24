@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>杭州西溪·双龙街239号开店选址3D实景商业沙盘与盈亏算账器（Gemini产出）</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0f172a;
+    --panel-2: #162038;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 15% 0%, #13203d 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 56px;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(16px);
+    background: rgba(7, 11, 20, 0.86);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #070b14;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .title-wrap h1 {
+    font-size: 20px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+  .title-wrap p {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .kpi-strip {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .kpi-pill {
+    background: rgba(22, 32, 56, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    min-width: 138px;
+  }
+  .kpi-pill .lbl { font-size: 11px; color: var(--muted); }
+  .kpi-pill .val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .container {
+    max-width: 1380px;
+    margin: 24px auto 0;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 1080px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: linear-gradient(180deg, rgba(22, 32, 56, 0.78), rgba(15, 23, 42, 0.94));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: rgba(15, 23, 42, 0.9);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn:hover { color: var(--text); border-color: var(--accent); }
+  .btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .aerial-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: #0b1222;
+  }
+  .aerial-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.04) saturate(1.05);
+  }
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    z-index: 5;
+  }
+  .pin-tag {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255,255,255,0.28);
+    transition: transform 0.18s;
+  }
+  .pin:hover .pin-tag { transform: scale(1.08); }
+  .pin-target .pin-tag {
+    background: rgba(239, 68, 68, 0.92);
+    color: #fff;
+    border: 2px solid #fde047;
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+  }
+  .pin-res .pin-tag { background: rgba(16, 185, 129, 0.88); color: #fff; }
+  .pin-off .pin-tag { background: rgba(56, 189, 248, 0.88); color: #071120; }
+  .pin-mall .pin-tag { background: rgba(168, 85, 247, 0.9); color: #fff; }
+  .pin-book .pin-tag { background: rgba(245, 158, 11, 0.92); color: #0b111e; }
+
+  .amap-compare {
+    display: grid;
+    grid-template-columns: 165px 1fr;
+    gap: 14px;
+    margin-top: 14px;
+    background: rgba(7, 11, 20, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    align-items: center;
+  }
+  .amap-compare img {
+    width: 165px;
+    height: 185px;
+    object-fit: cover;
+    object-position: center 36%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .poi-detail-box h3 { font-size: 15px; color: #fde047; margin-bottom: 6px; }
+  .poi-detail-box p { font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .mini-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  /* 动态潮汐沙盘 Canvas */
+  #tideCanvas {
+    width: 100%;
+    height: 410px;
+    border-radius: 12px;
+    background: #08101f;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .tide-caption {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.1);
+    border-left: 3px solid var(--accent);
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+
+  /* 11大业态评分表 + 雷达 */
+  .score-layout {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 1024px) {
+    .score-layout { grid-template-columns: 1fr; }
+  }
+  .cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .cat-row {
+    display: grid;
+    grid-template-columns: 36px 1.6fr 110px 120px 88px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .cat-row:hover, .cat-row.selected {
+    border-color: var(--accent);
+    background: rgba(30, 41, 70, 0.92);
+  }
+  .rank-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    background: rgba(148, 163, 184, 0.2);
+  }
+  .rank-top { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+  .bar-bg {
+    width: 100%;
+    height: 8px;
+    background: rgba(148, 163, 184, 0.18);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 99px; }
+  .verdict-pill {
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .v-win { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .v-mid { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+  .v-lose { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+  #radarCanvas {
+    width: 100%;
+    height: 270px;
+    display: block;
+  }
+
+  /* UE 算账器 */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.25fr;
+    gap: 22px;
+  }
+  @media (max-width: 980px) {
+    .calc-grid { grid-template-columns: 1fr; }
+  }
+  .slider-group { margin-bottom: 13px; }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .slider-head strong { color: var(--accent); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .result-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .res-box {
+    background: rgba(7, 11, 20, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .res-box .k { font-size: 12px; color: var(--muted); }
+  .res-box .v { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .res-box .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+  .floorplan-svg {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    background: #081120;
+    border: 1px solid var(--border);
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title-wrap">
+    <span class="brand-badge">AI Shop Site Evaluator · Open Source Demo</span>
+    <h1>杭州西湖区「双龙街 × 枫树路」开店选址3D实景沙盘与盈亏算账器</h1>
+    <p>精准落位：双龙街239号·西投创智中心西北转角1F底商（紧邻新华书店·西投创智中心店 / 距龙湖西溪天街约180m）</p>
+  </div>
+  <div class="kpi-strip">
+    <div class="kpi-pill">
+      <div class="lbl">首选赚钱业态 Top 1</div>
+      <div class="val" style="color:#34d399;">科技美肤+头皮SPA (91.3分)</div>
+    </div>
+    <div class="kpi-pill">
+      <div class="lbl">黄金签约面积</div>
+      <div class="val" style="color:#38bdf8;">65–85㎡ (最优75㎡)</div>
+    </div>
+    <div class="kpi-pill">
+      <div class="lbl">头号避坑黑洞</div>
+      <div class="val" style="color:#f87171;">水果店(44.5) / 重餐饮(42.9)</div>
+    </div>
+    <div class="kpi-pill">
+      <div class="lbl">首选方案保本线</div>
+      <div class="val" style="color:#fbbf24;">5.0单/天 · 约8个月回本</div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 模块1：实景无人机还原 + 动态24小时潮汐推演 -->
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🛰️ 街区45°无人机实景还原与真实地标锚点（点击标签查看底数）</div>
+      </div>
+      <div class="aerial-stage">
+        <img src="aerial_block.jpg" alt="双龙街与枫树路交叉口实景航拍还原" />
+        <div class="pin pin-target" style="left:66%; top:71%;" onclick="selectPOI('target')">
+          <div class="pin-tag">🎯 [开店位置] 双龙街239号1F (3.5元/㎡/天)</div>
+        </div>
+        <div class="pin pin-book" style="left:75%; top:83%;" onclick="selectPOI('book')">
+          <div class="pin-tag">📚 紧邻：新华书店 (杭图亲子驿站)</div>
+        </div>
+        <div class="pin pin-res" style="left:16%; top:46%;" onclick="selectPOI('dieyuan')">
+          <div class="pin-tag">🏡 万科·西溪蝶园 (2200+户 · 5万/㎡)</div>
+        </div>
+        <div class="pin pin-res" style="left:46%; top:29%;" onclick="selectPOI('chenyue')">
+          <div class="pin-tag">🏢 世茂·西溪宸悦 (2600户公寓) + 宁海食府</div>
+        </div>
+        <div class="pin pin-mall" style="left:78%; top:20%;" onclick="selectPOI('tianjie')">
+          <div class="pin-tag">🌀 180m外：龙湖西溪天街 (巨型虹吸源)</div>
+        </div>
+        <div class="pin pin-off" style="left:87%; top:55%;" onclick="selectPOI('office')">
+          <div class="pin-tag">💼 金色西溪 + 互联网创业园 (万名白领)</div>
+        </div>
+      </div>
+
+      <div class="amap-compare">
+        <img src="amap_raw.jpg" alt="高德原图点位" />
+        <div class="poi-detail-box" id="poiDetailBox">
+          <h3>🎯 靶心铺位：西投创智中心1F西北转角铺（双龙街239号）</h3>
+          <p>位于双龙街与枫树路十字东南角，国企甲级科技园区一层沿街展示面。租金仅约 <strong>3.2–4.0 元/㎡/天</strong>（仅为180米外龙湖天街内铺的 1/3），但属40年商办综合体，严控重油烟明火爆炒，且签约必查独立24h分体空调机位。</p>
+          <div class="badge-row">
+            <span class="mini-tag">西宅东办十字咬合点</span>
+            <span class="mini-tag">紧贴新华书店免费筛客</span>
+            <span class="mini-tag">禁重油烟 / 路侧禁长停</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：24小时客流潮汐与虹吸沙盘 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🧭 四时段真实客流潮汐与天街虹吸推演</div>
+        <div class="tab-btns" id="tideTabs">
+          <button class="btn active" onclick="setTide(0, this)">08:30 早通勤</button>
+          <button class="btn" onclick="setTide(1, this)">12:30 午休潮</button>
+          <button class="btn" onclick="setTide(2, this)">16:30 接娃书店潮</button>
+          <button class="btn" onclick="setTide(3, this)">20:00 天街虹吸&夜生活</button>
+        </div>
+      </div>
+      <canvas id="tideCanvas" width="580" height="410"></canvas>
+      <div class="tide-caption" id="tideCaption">
+        <strong>08:30–09:30 早通勤诊断：</strong>五大园区近万名白领从蒋村地铁站/枫树路快速涌入写字楼，溪蝶幼儿园早送娃车流即停即走。此阶段仅<strong>外带美式+贝果烘焙</strong>可截流，水果店与传统正餐完全零生意。
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块2：11大业态五维量化评分榜 -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">📊 十一大细分业态五维量化评分与生死判决（点击任意业态查看雷达解剖）</div>
+      <div style="font-size:12.5px; color:var(--muted);">权重：客群匹配25% · 动线截流20% · 抗天街虹吸20% · 物业适配15% · 坪效回本20%</div>
+    </div>
+    <div class="score-layout">
+      <div class="cat-list" id="catList"></div>
+      <div class="card" style="background:rgba(7,11,20,0.62); padding:16px;">
+        <h3 id="selCatTitle" style="font-size:16px; color:#34d399; margin-bottom:4px;"></h3>
+        <div id="selCatMeta" style="font-size:12.5px; color:var(--muted); margin-bottom:8px;"></div>
+        <canvas id="radarCanvas" width="380" height="260"></canvas>
+        <div id="selCatDesc" style="font-size:13px; color:#e2e8f0; background:rgba(15,23,42,0.9); padding:12px; border-radius:10px; border:1px solid var(--border); margin-top:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块3：单店UE盈亏生死账交互测算器 + 75㎡最优平面落位图 -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">🧮 开店生死账（UE）实时交互测算器 & 75㎡冠军方案平面布局</div>
+      <div class="tab-btns">
+        <button class="btn active" onclick="applyPreset('skin', this)">✅ 首选：75㎡科技美肤+头疗</button>
+        <button class="btn" onclick="applyPreset('kids', this)">✅ 备选：85㎡儿童视光/阅读馆</button>
+        <button class="btn" onclick="applyPreset('cafe', this)">☕ 餐饮活路：80㎡书香烘焙轻食</button>
+        <button class="btn" onclick="applyPreset('fruit', this)">❌ 亏损对照：80㎡社区水果店</button>
+        <button class="btn" onclick="applyPreset('food', this)">❌ 亏损对照：160㎡传统中餐馆</button>
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <div>
+        <div class="slider-group">
+          <div class="slider-head"><span>签约门店面积（㎡）</span><strong id="vArea">75 ㎡</strong></div>
+          <input type="range" id="sArea" min="30" max="220" step="5" value="75" oninput="recalc()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>日租金单价（元/㎡/天，另含10元/㎡/月物业）</span><strong id="vRent">3.5 元/㎡/天</strong></div>
+          <input type="range" id="sRent" min="2.0" max="6.5" step="0.1" value="3.5" oninput="recalc()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>月固定人工+水电+同城投流（元/月）</span><strong id="vStaff">24,500 元</strong></div>
+          <input type="range" id="sStaff" min="10000" max="70000" step="500" value="24500" oninput="recalc()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>扣除耗材/提成/烂果损耗后真实边际毛利率（%）</span><strong id="vMargin">70 %</strong></div>
+          <input type="range" id="sMargin" min="15" max="85" step="1" value="70" oninput="recalc()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>平均客单价（元/单）</span><strong id="vPrice">320 元</strong></div>
+          <input type="range" id="sPrice" min="18" max="680" step="2" value="320" oninput="recalc()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>稳态日均成交单量（单/天）</span><strong id="vOrders">11 单/天</strong></div>
+          <input type="range" id="sOrders" min="3" max="160" step="0.5" value="11" oninput="recalc()" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>前期总投入（含押三付三+装修+设备，万元）</span><strong id="vCapex">24.8 万元</strong></div>
+          <input type="range" id="sCapex" min="10" max="90" step="0.5" value="24.8" oninput="recalc()" />
+        </div>
+      </div>
+
+      <div>
+        <div class="result-cards">
+          <div class="res-box">
+            <div class="k">月固定总成本（房租物业+人工投流）</div>
+            <div class="v" id="rFixed" style="color:#38bdf8;">¥33,230</div>
+            <div class="sub" id="rRentSub">其中月房租+物业：¥8,730</div>
+          </div>
+          <div class="res-box">
+            <div class="k">生死线：保本日营业额 / 保本单量</div>
+            <div class="v" id="rBreak" style="color:#fbbf24;">¥1,582 / 天</div>
+            <div class="sub" id="rBreakOrders">每天仅需 5.0 单即可保本</div>
+          </div>
+          <div class="res-box">
+            <div class="k">稳态预估月营业额</div>
+            <div class="v" id="rRev">¥105,600</div>
+            <div class="sub" id="rDailyRev">日均流水：¥3,520</div>
+          </div>
+          <div class="res-box">
+            <div class="k">稳态预估月净利润 & 回本周期</div>
+            <div class="v" id="rProfit" style="color:#34d399;">+¥40,690 / 月</div>
+            <div class="sub" id="rPayback">静态回本约 6.1 个月（含爬坡约8个月）</div>
+          </div>
+        </div>
+
+        <!-- 75㎡ 最优空间配比平面图 -->
+        <svg class="floorplan-svg" viewBox="0 0 620 225">
+          <rect x="10" y="10" width="600" height="205" rx="10" fill="#0b1528" stroke="#334155" stroke-width="2"/>
+          <!-- 双龙街沿街玻璃面 -->
+          <line x1="18" y1="12" x2="430" y2="12" stroke="#38bdf8" stroke-width="5"/>
+          <text x="22" y="29" fill="#7dd3fc" font-size="11" font-weight="bold">▲ 北向临双龙街 6.2m 全落地超白玻橱窗（原木+洞石暖光门头）</text>
+          <!-- 前厅 18平 -->
+          <rect x="20" y="38" width="175" height="165" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"/>
+          <text x="34" y="65" fill="#f8fafc" font-size="13" font-weight="bold">① AI测肤接待前厅</text>
+          <text x="34" y="85" fill="#94a3b8" font-size="11">面积：18㎡ (占比24%)</text>
+          <text x="34" y="106" fill="#cbd5e1" font-size="11">· 毛囊/VISIA皮肤检测台</text>
+          <text x="34" y="124" fill="#cbd5e1" font-size="11">· 静音花茶候客沙发</text>
+          <text x="34" y="142" fill="#fde047" font-size="11">· 侧门直通隔壁新华书店走廊</text>
+          <!-- 美肤包间1 & 2 -->
+          <rect x="205" y="38" width="130" height="78" rx="8" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
+          <text x="216" y="64" fill="#34d399" font-size="12.5" font-weight="bold">② 光电美肤包间A</text>
+          <text x="216" y="82" fill="#cbd5e1" font-size="11">14㎡ · 午休45min闪护</text>
+          <text x="216" y="99" fill="#94a3b8" font-size="10.5">全隔音棉 + 独立新风</text>
+
+          <rect x="205" y="125" width="130" height="78" rx="8" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
+          <text x="216" y="151" fill="#34d399" font-size="12.5" font-weight="bold">③ 抗衰美肤包间B</text>
+          <text x="216" y="169" fill="#cbd5e1" font-size="11">14㎡ · 蝶园宝妈私享</text>
+          <text x="216" y="186" fill="#94a3b8" font-size="10.5">独立24h分体VRV空调</text>
+
+          <!-- 头皮水疗舱 -->
+          <rect x="345" y="38" width="140" height="165" rx="8" fill="rgba(168,85,247,0.15)" stroke="#a855f7"/>
+          <text x="357" y="65" fill="#e9d5ff" font-size="13" font-weight="bold">④ 头皮抗衰水疗舱</text>
+          <text x="357" y="85" fill="#cbd5e1" font-size="11">面积：16㎡ (复购王牌)</text>
+          <text x="357" y="108" fill="#cbd5e1" font-size="11">· 日本循环水疗头疗床</text>
+          <text x="357" y="126" fill="#cbd5e1" font-size="11">· 软水直连独立上下水</text>
+          <text x="357" y="144" fill="#cbd5e1" font-size="11">· 星空微光助眠顶</text>
+          <text x="357" y="168" fill="#fde047" font-size="11">高频锁客：周均1次复购</text>
+
+          <!-- 补妆消毒区 -->
+          <rect x="495" y="38" width="105" height="165" rx="8" fill="rgba(245,158,11,0.13)" stroke="#f59e0b"/>
+          <text x="505" y="65" fill="#fde047" font-size="12.5" font-weight="bold">⑤ 补妆&消毒间</text>
+          <text x="505" y="85" fill="#cbd5e1" font-size="11">13㎡ 后勤动线</text>
+          <text x="505" y="108" fill="#cbd5e1" font-size="10.5">· 戴森吹风快速补妆</text>
+          <text x="505" y="126" fill="#cbd5e1" font-size="10.5">· 紫外线透明消毒柜</text>
+          <text x="505" y="144" fill="#cbd5e1" font-size="10.5">· 25kW增容电箱</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const POI_INFO = {
+  target: {
+    title: "🎯 靶心铺位：西投创智中心1F西北转角铺（双龙街239号）",
+    desc: "位于双龙街与枫树路十字东南角，国企甲级科技园区一层沿街展示面。租金仅约 <strong>3.2–4.0 元/㎡/天</strong>（仅为180米外龙湖天街内铺的 1/3），但属40年商办综合体，严控重油烟明火爆炒，且签约必查独立24h分体空调机位。",
+    tags: ["西宅东办十字咬合点", "紧贴新华书店免费筛客", "禁重油烟 / 路侧禁长停"]
+  },
+  book: {
+    title: "📚 零距离黄金邻居：新华书店（西投创智中心店 / 杭图悦读驿站）",
+    desc: "同楼栋3号楼1楼紧邻（09:00–21:00营业，入选高德扫街榜）。支持“你选书、杭图买单”亲子借阅，每到放学后与周六日聚集大量<strong>万科西溪蝶园高素质宝妈与亲子家庭</strong>，彻底弥补写字楼底商周末没人的致命短板！",
+    tags: ["高净值宝妈蓄水池", "周末全天客流锚点", "书香调性背书"]
+  },
+  dieyuan: {
+    title: "🏡 西侧一路之隔：万科·西溪蝶园（北区+南区 2,000–2,500户）",
+    desc: "城西标杆改善豪宅，二手房均价 <strong>4.8–5.2万/㎡</strong>（总价650–1,000万+），阿里/科创高管与浙大教职家庭聚集。南行160m为<strong>溪蝶幼儿园</strong>，但紫霞街社区口已有<strong>鲜丰水果</strong>卡位——适合高毛利预约制美业与儿童视光素养，绝不适合卖水果！",
+    tags: ["房价5万/㎡高净值客仓", "溪蝶幼儿园每日2次接送潮", "紫霞街已有鲜丰水果截胡"]
+  },
+  chenyue: {
+    title: "🏢 北侧隔双龙街：世茂·西溪宸悦（2,600+户公寓）+ 宁海食府",
+    desc: "西溪宸悦拥有约2,550–2,800户LOFT与平层公寓，聚集大量<strong>23–35岁互联网女白领、电商主播与独居青年</strong>（护肤头疗、轻食、夜酒高频客）；沿街<strong>宁海食府</strong>人均250元+商务海鲜宴请火爆，封死普通中餐生存空间，但释放饭后商务茶叙需求。",
+    tags: ["2600户年轻高颜租客", "电商主播熬夜修护刚需", "宁海食府高端宴请外溢"]
+  },
+  tianjie: {
+    title: "🌀 东北180米：龙湖杭州西溪天街 + 地铁5号线蒋村站",
+    desc: "15万㎡旗舰购物中心、300+连锁品牌与地铁无缝直通。对本点位产生<strong>强烈的向东虹吸黑洞效应</strong>——普通火锅炒菜、大众奶茶、平价零售全被吸干！破局唯靠“反商场属性”（素颜不愿进商场的轻美业、下楼30秒即取轻食咖啡、22点后夜酒）。",
+    tags: ["15万㎡超级虹吸黑洞", "同质化餐饮绞肉机", "租金差达3倍可错位套利"]
+  },
+  office: {
+    title: "💼 本街区及南侧：五大写字楼与科创产业园集群（约1万名白领）",
+    desc: "涵盖本楼<strong>西投创智中心</strong>（十九楼/36氪浙江）、东邻<strong>金色西溪</strong>、南贴<strong>杭州互联网创新创业园</strong>、<strong>西溪诚品（德信影城）</strong>与<strong>西溪大厦</strong>。工作日早咖、午轻食与午休45分钟快美容需求极旺，但双休日办公流骤降70%。",
+    tags: ["8000-12000名办公白领", "午休45分钟闪护现金流", "周末办公人流断崖需互补"]
+  }
+};
+
+function selectPOI(key) {
+  const d = POI_INFO[key];
+  document.getElementById("poiDetailBox").innerHTML = `
+    <h3>${d.title}</h3>
+    <p>${d.desc}</p>
+    <div class="badge-row">${d.tags.map(t => `<span class="mini-tag">${t}</span>`).join("")}</div>
+  `;
+}
+
+// 11大业态数据
+const CATEGORIES = [
+  { rank:1, name:"科技光电美肤+头皮抗衰SPA工作室", area:"65–85㎡(最优75㎡)", scores:[96,86,94,95,86], total:91.3, verdict:"首选稳赚 Top1", vtype:"v-win",
+    desc:"【全场总冠军】完美缝合三大客群时段：工作日午休抓本楼及3大园区女白领45分钟闪护，下午抓西溪蝶园高净值宝妈（接娃/书店陪读空窗），晚间抓西溪宸悦2600户年轻女性与主播。素颜做脸/湿发头疗最讨厌进天街商场，70%高毛利每天仅需5单保本！" },
+  { rank:2, name:"儿童视光防控 / 双语绘本素养成长馆", area:"80–95㎡(最优85㎡)", scores:[92,88,86,90,79], total:87.1, verdict:"高确定性 Top2", vtype:"v-win",
+    desc:"【亲子刚需王】隔壁零距离就是新华书店（杭图亲子借阅驿站），往南160米是溪蝶幼儿园，对面是5万/㎡的万科西溪蝶园2200户重视教育的家庭。做角膜塑形镜视力训练或非学科阅读素养，获客成本趋近于零，年卡续费率超75%。" },
+  { rank:3, name:"书香精品咖啡烘焙 + 功能轻食空间", area:"70–90㎡(最优80㎡)", scores:[88,80,78,90,74], total:81.9, verdict:"餐饮唯一优选", vtype:"v-win",
+    desc:"【餐饮类唯一稳赚解】全电烤箱+咖啡机+低温轻食无油烟，国企商办物业秒批；工作日吃透近万白领早美式贝果+午间减脂能量碗+下午安静商务洽谈（吊打嘈杂的天街星巴克），周末承接新华书店亲子烘焙下午茶。" },
+  { rank:4, name:"新中式24h私享商务茶空间 / 会客厅", area:"80–110㎡", scores:[84,74,85,88,70], total:80.0, verdict:"稳健可赚钱", vtype:"v-win",
+    desc:"【B端高客单】马路正对面就是人均250+的宁海食府海鲜宴请，大量商务老板吃完晚饭急需过马路找私密包厢喝茶谈事；白天服务五大科创园区创业老板融资面谈，智能自助+茶艺师轻人工模式净利率高。" },
+  { rank:5, name:"透明橱窗精品宠物洗护SPA + 寄养馆", area:"60–80㎡", scores:[85,75,88,72,68], total:78.3, verdict:"社区刚需盈利", vtype:"v-mid",
+    desc:"【反商场壁垒强】西溪蝶园中大型名犬多（进不去龙湖天街商场），西溪宸悦2600户独居青年养猫率极高。一楼街角方便牵狗进出，但必须做好新风除味与隔音，避免影响隔壁新华书店。" },
+  { rank:6, name:"日咖夜酒 / 社区精酿小酒馆 Bistro", area:"70–90㎡", scores:[80,70,82,78,66], total:75.3, verdict:"小赚看主理人", vtype:"v-mid",
+    desc:"【时间差套利】专门收割晚上22:00龙湖西溪天街闭店后的夜间空白！承接世茂西溪宸悦年轻租客、互联网加班程序员的微醺夜宵社交，但受杭州冬春阴雨天影响较大。" },
+  { rank:7, name:"大众连锁奶茶 / 9.9元快咖啡档口", area:"25–45㎡", scores:[72,55,35,85,38], total:56.4, verdict:"内卷微亏炮灰", vtype:"v-lose",
+    desc:"【红海肉搏】周边250米内瑞幸、星巴克、霸王茶姬、喜茶等连锁巨头已高密度饱和；双龙街机非严管导致外卖骑手扎堆取餐不便，卷9.9元价格战纯属给房东和平台打工。" },
+  { rank:8, name:"200㎡传统综合大美容美体养生会所", area:"180–250㎡", scores:[55,45,65,80,30], total:53.8, verdict:"重资产高危亏", vtype:"v-lose",
+    desc:"【同业不同命】千万别把美容做成200㎡传统推销办卡大店！面积翻倍导致月固定成本突破8万元，且西溪蝶园高学历女业主与年轻白领极度反感硬推万元充值卡的老套路。" },
+  { rank:9, name:"传统夫妻便利店 / 量贩零食折扣店", area:"90–130㎡", scores:[60,50,45,85,25], total:51.8, verdict:"毛利薄算不过账", vtype:"v-lose",
+    desc:"【坪效死结】园区内部已有罗森/全家等配套便利店；量贩零食店毛利仅18%–22%，依赖超大面积与全天候自然逛街人流，此处周末写字楼客流断崖，连房租人工都盖不住。" },
+  { rank:11, name:"传统社区水果生鲜店（用户点名）", area:"60–90㎡", scores:[64,32,52,75,22], total:44.5, verdict:"半年必亏黑洞", vtype:"v-lose",
+    desc:"【头号必亏陷阱】看高德原图左下角：紫霞街社区正门已被「鲜丰水果」死死卡住！蝶园业主开车直接下地库，没人会拎5斤西瓜横穿双龙街马路回家；叠加山姆/盒马极速达绞杀与9%烂果高损耗，日保本需卖3640元，必亏！" },
+  { rank:10, name:"传统重油烟中式炒菜正餐馆（用户点名）", area:"140–200㎡", scores:[62,48,28,25,42], total:42.9, verdict:"必亏重灾劝退", vtype:"v-lose",
+    desc:"【三重绝杀】①国企商办写字楼无重油烟高空排烟井，环保投诉一告一个准；②东侧180米龙湖天街上百家餐饮+免费停车把晚餐周末吸干；③北侧宁海食府压制宴请。只靠工作日一顿午市快餐，半年亏光68万本金！" }
+].sort((a,b) => b.total - a.total);
+
+function renderCatList() {
+  const wrap = document.getElementById("catList");
+  wrap.innerHTML = CATEGORIES.map((c, idx) => {
+    const color = c.total >= 80 ? "#10b981" : (c.total >= 70 ? "#f59e0b" : "#ef4444");
+    return `
+      <div class="cat-row ${idx===0?'selected':''}" onclick="selectCat(${idx}, this)">
+        <div class="rank-num ${idx<3?'rank-top':''}">${idx+1}</div>
+        <div>
+          <div style="font-size:13.5px; font-weight:700;">${c.name}</div>
+          <div style="font-size:11px; color:var(--muted);">建议面积：${c.area}</div>
+        </div>
+        <div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${c.total}%; background:${color};"></div></div>
+        </div>
+        <div class="verdict-pill ${c.vtype}">${c.verdict}</div>
+        <div style="text-align:right; font-weight:800; font-size:15px; color:${color};">${c.total}分</div>
+      </div>
+    `;
+  }).join("");
+  selectCat(0, wrap.children[0]);
+}
+
+function selectCat(idx, el) {
+  document.querySelectorAll(".cat-row").forEach(r => r.classList.remove("selected"));
+  if (el) el.classList.add("selected");
+  const c = CATEGORIES[idx];
+  const color = c.total >= 80 ? "#34d399" : (c.total >= 70 ? "#fbbf24" : "#f87171");
+  document.getElementById("selCatTitle").style.color = color;
+  document.getElementById("selCatTitle").textContent = `${c.name}（${c.total}分）`;
+  document.getElementById("selCatMeta").textContent = `建议门店面积：${c.area} ｜ 定性判决：${c.verdict}`;
+  document.getElementById("selCatDesc").textContent = c.desc;
+  drawRadar(c.scores, color);
+}
+
+function drawRadar(scores, strokeColor) {
+  const cv = document.getElementById("radarCanvas");
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const cx = cv.width / 2, cy = cv.height / 2 + 6, R = 92;
+  const labels = ["客群匹配(25%)", "动线截流(20%)", "抗天街虹吸(20%)", "物业适配(15%)", "坪效回本(20%)"];
+  for (let lv = 1; lv <= 4; lv++) {
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI/2 + (i * 2 * Math.PI / 5);
+      const r = R * (lv / 4);
+      const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = "rgba(148,163,184,0.2)";
+    ctx.stroke();
+  }
+  ctx.font = "11.5px PingFang SC, sans-serif";
+  ctx.fillStyle = "#cbd5e1";
+  ctx.textAlign = "center";
+  for (let i = 0; i < 5; i++) {
+    const ang = -Math.PI/2 + (i * 2 * Math.PI / 5);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(ang)*R, cy + Math.sin(ang)*R);
+    ctx.strokeStyle = "rgba(148,163,184,0.18)";
+    ctx.stroke();
+    const lx = cx + Math.cos(ang)*(R + 28), ly = cy + Math.sin(ang)*(R + 18);
+    ctx.fillText(`${labels[i]} ${scores[i]}`, lx, ly + 4);
+  }
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const ang = -Math.PI/2 + (i * 2 * Math.PI / 5);
+    const r = R * (scores[i] / 100);
+    const x = cx + Math.cos(ang)*r, y = cy + Math.sin(ang)*r;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = strokeColor + "33";
+  ctx.fill();
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+}
+
+// 24小时动态潮汐沙盘动画
+let currentTide = 0;
+const TIDE_CONFIGS = [
+  {
+    caption: "<strong>08:30–09:30 早通勤诊断：</strong>近万名互联网白领沿双龙街/枫树路快速涌入西投创智、金色西溪与互联网创业园；溪蝶幼儿园早送娃即停即走。仅<strong>外带美式+烘焙</strong>可截流，水果与正餐零客流。",
+    flows: [
+      { from:[540, 85], to:[345, 205], color:"#38bdf8", count:18, label:"地铁口→写字楼白领早通勤" },
+      { from:[130, 195], to:[225, 270], color:"#fbbf24", count:10, label:"西溪蝶园→溪蝶幼儿园送娃" }
+    ],
+    siphon: 0.2
+  },
+  {
+    caption: "<strong>11:45–13:30 午休爆发潮：</strong>五大写字楼白领集中下楼！<strong>75㎡轻美业午休45分钟闪护（清洁水光/头肩减压）</strong>与<strong>高蛋白减脂轻食咖啡</strong>满负荷运转；但注意这波客流周末会消失70%。",
+    flows: [
+      { from:[410, 235], to:[315, 178], color:"#34d399", count:22, label:"园区女白领→本铺午休闪护/轻食" },
+      { from:[355, 290], to:[315, 178], color:"#38bdf8", count:16, label:"互联网创业园→本铺&书店午休" }
+    ],
+    siphon: 0.45
+  },
+  {
+    caption: "<strong>16:00–18:00 幼儿园放学+新华书店亲子潮（黄金利润档！）：</strong>西溪蝶园高净值宝妈从溪蝶幼儿园接娃后，顺枫树路北上进入隔壁<strong>新华书店</strong>看绘本1.5小时，顺步在本铺做498元抗衰美肤或儿童视光训练！",
+    flows: [
+      { from:[225, 275], to:[318, 185], color:"#f59e0b", count:24, label:"溪蝶幼儿园+蝶园宝妈→新华书店&本铺" },
+      { from:[140, 190], to:[310, 175], color:"#34d399", count:15, label:"蝶园贵妇下午私密预约到店" }
+    ],
+    siphon: 0.5
+  },
+  {
+    caption: "<strong>19:30–22:00 晚间天街超强虹吸 & 宸悦夜生活：</strong>普通吃喝逛街人流被东北180米<strong>龙湖西溪天街（紫色漩涡）</strong>彻底吸干！唯独<strong>西溪宸悦2600户年轻女白领/主播预约夜间头疗护肤</strong>及22点后微醺小酒馆逆势满座！",
+    flows: [
+      { from:[260, 130], to:[520, 75], color:"#a855f7", count:26, label:"普通逛吃客流被龙湖天街强力抽干!" },
+      { from:[275, 72], to:[312, 168], color:"#34d399", count:16, label:"世茂西溪宸悦女白领/主播→本铺夜间护理" }
+    ],
+    siphon: 1.0
+  }
+];
+
+const particles = Array.from({length: 48}, (_, i) => ({ t: (i / 48), lane: i % 2, jitter: (Math.sin(i*7.3)*10) }));
+
+function setTide(idx, btn) {
+  currentTide = idx;
+  document.querySelectorAll("#tideTabs .btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  document.getElementById("tideCaption").innerHTML = TIDE_CONFIGS[idx].caption;
+}
+
+function animateTide() {
+  const cv = document.getElementById("tideCanvas");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // 背景网格
+  ctx.strokeStyle = "rgba(56,189,248,0.06)";
+  for (let x=0; x<W; x+=32) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y=0; y<H; y+=32) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // 河道（左上余杭塘河）
+  ctx.strokeStyle = "#0ea5e9";
+  ctx.lineWidth = 14;
+  ctx.beginPath(); ctx.moveTo(0, 55); ctx.quadraticCurveTo(65, 35, 115, 0); ctx.stroke();
+
+  // 区块建筑底块
+  const blocks = [
+    { x:25, y:145, w:215, h:170, fill:"rgba(16,185,129,0.14)", stroke:"#10b981", title:"万科·西溪蝶园", sub:"2200+户 · 5万/㎡豪宅" },
+    { x:165, y:255, w:72, h:46, fill:"rgba(245,158,11,0.22)", stroke:"#f59e0b", title:"溪蝶幼儿园", sub:"接送潮" },
+    { x:25, y:342, w:95, h:48, fill:"rgba(239,68,68,0.18)", stroke:"#ef4444", title:"鲜丰水果", sub:"已卡死社区口" },
+    { x:175, y:22, w:175, h:78, fill:"rgba(56,189,248,0.14)", stroke:"#38bdf8", title:"世茂·西溪宸悦", sub:"2600户公寓 + 宁海食府" },
+    { x:288, y:148, w:135, h:82, fill:"rgba(56,189,248,0.16)", stroke:"#38bdf8", title:"西投创智中心", sub:"双龙街239号(本楼)" },
+    { x:435, y:155, w:125, h:75, fill:"rgba(56,189,248,0.12)", stroke:"#38bdf8", title:"金色西溪", sub:"双龙街199号" },
+    { x:288, y:242, w:165, h:72, fill:"rgba(56,189,248,0.12)", stroke:"#38bdf8", title:"互联网创新创业园", sub:"科创白领集群" },
+    { x:288, y:342, w:185, h:52, fill:"rgba(148,163,184,0.14)", stroke:"#64748b", title:"西溪诚品 + 德信影城", sub:"南延西溪大厦" },
+    { x:445, y:18, w:122, h:78, fill:"rgba(168,85,247,0.24)", stroke:"#a855f7", title:"龙湖西溪天街", sub:"地铁蒋村站·虹吸源" }
+  ];
+
+  // 道路：双龙街(东西略斜) + 枫树路(南北) + 紫霞街(南侧东西)
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 24;
+  ctx.beginPath(); ctx.moveTo(0, 112); ctx.lineTo(W, 136); ctx.stroke(); // 双龙街
+  ctx.beginPath(); ctx.moveTo(264, 0); ctx.lineTo(256, H); ctx.stroke(); // 枫树路
+  ctx.lineWidth = 16;
+  ctx.beginPath(); ctx.moveTo(0, 326); ctx.lineTo(W, 326); ctx.stroke(); // 紫霞街
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 11px PingFang SC";
+  ctx.fillText("双 龙 街（严管次干道·禁长停）", 75, 118);
+  ctx.fillText("枫树路", 246, 212);
+  ctx.fillText("紫霞街", 132, 330);
+
+  blocks.forEach(b => {
+    ctx.fillStyle = b.fill;
+    ctx.strokeStyle = b.stroke;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "bold 11.5px PingFang SC";
+    ctx.fillText(b.title, b.x + 8, b.y + 20);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10.5px PingFang SC";
+    ctx.fillText(b.sub, b.x + 8, b.y + 36);
+  });
+
+  // 新华书店 + 红框[开店位置]
+  ctx.fillStyle = "#f59e0b";
+  ctx.beginPath(); ctx.roundRect(334, 152, 74, 24, 5); ctx.fill();
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 10.5px PingFang SC";
+  ctx.fillText("📚 新华书店", 339, 168);
+
+  const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 220);
+  ctx.fillStyle = "#ef4444";
+  ctx.strokeStyle = "#fde047";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(286, 146, 46, 28, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 11px PingFang SC";
+  ctx.fillText("开店处", 292, 164);
+
+  ctx.strokeStyle = `rgba(239,68,68,${0.25 + pulse*0.4})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(309, 160, 22 + pulse*12, 0, Math.PI*2); ctx.stroke();
+
+  // 天街虹吸漩涡圈
+  const cfg = TIDE_CONFIGS[currentTide];
+  const sR = 26 + (Date.now()/28 % 38);
+  ctx.strokeStyle = `rgba(168,85,247,${0.55 * cfg.siphon})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(506, 56, 62 - (sR % 40), 0, Math.PI*2); ctx.stroke();
+
+  // 粒子流动
+  particles.forEach((p, idx) => {
+    p.t = (p.t + 0.0065) % 1;
+    const flow = cfg.flows[p.lane % cfg.flows.length];
+    const x = flow.from[0] + (flow.to[0] - flow.from[0]) * p.t;
+    const y = flow.from[1] + (flow.to[1] - flow.from[1]) * p.t + Math.sin(p.t * Math.PI) * p.jitter;
+    ctx.fillStyle = flow.color;
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fill();
+  });
+
+  // 图例条
+  cfg.flows.forEach((f, i) => {
+    ctx.fillStyle = "rgba(7,11,20,0.82)";
+    ctx.beginPath(); ctx.roundRect(12, 12 + i*26, 232, 22, 6); ctx.fill();
+    ctx.fillStyle = f.color;
+    ctx.beginPath(); ctx.arc(24, 23 + i*26, 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "11px PingFang SC";
+    ctx.fillText(f.label, 35, 27 + i*26);
+  });
+
+  requestAnimationFrame(animateTide);
+}
+
+// UE 算账器预设与实时联动
+const PRESETS = {
+  skin:  { area:75,  rent:3.5, staff:24500, margin:70, price:320, orders:11,   capex:24.8 },
+  kids:  { area:85,  rent:3.5, staff:26500, margin:68, price:360, orders:10.5, capex:28.5 },
+  cafe:  { area:80,  rent:3.5, staff:27200, margin:58, price:34,  orders:92,   capex:31.2 },
+  fruit: { area:80,  rent:3.5, staff:15800, margin:23, price:38,  orders:52,   capex:19.5 },
+  food:  { area:160, rent:3.5, staff:55500, margin:50, price:65,  orders:55,   capex:68.0 }
+};
+
+function applyPreset(key, btn) {
+  const p = PRESETS[key];
+  document.getElementById("sArea").value = p.area;
+  document.getElementById("sRent").value = p.rent;
+  document.getElementById("sStaff").value = p.staff;
+  document.getElementById("sMargin").value = p.margin;
+  document.getElementById("sPrice").value = p.price;
+  document.getElementById("sOrders").value = p.orders;
+  document.getElementById("sCapex").value = p.capex;
+  if (btn) {
+    btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  recalc();
+}
+
+function recalc() {
+  const area = parseFloat(document.getElementById("sArea").value);
+  const rent = parseFloat(document.getElementById("sRent").value);
+  const staff = parseFloat(document.getElementById("sStaff").value);
+  const margin = parseFloat(document.getElementById("sMargin").value) / 100;
+  const price = parseFloat(document.getElementById("sPrice").value);
+  const orders = parseFloat(document.getElementById("sOrders").value);
+  const capex = parseFloat(document.getElementById("sCapex").value) * 10000;
+
+  document.getElementById("vArea").textContent = `${area} ㎡`;
+  document.getElementById("vRent").textContent = `${rent.toFixed(1)} 元/㎡/天`;
+  document.getElementById("vStaff").textContent = `${staff.toLocaleString()} 元`;
+  document.getElementById("vMargin").textContent = `${Math.round(margin*100)} %`;
+  document.getElementById("vPrice").textContent = `${price} 元`;
+  document.getElementById("vOrders").textContent = `${orders} 单/天`;
+  document.getElementById("vCapex").textContent = `${(capex/10000).toFixed(1)} 万元`;
+
+  const monthRent = Math.round(area * (rent * 30.4 + 10));
+  const fixed = monthRent + staff;
+  const breakMonth = fixed / margin;
+  const breakDay = breakMonth / 30;
+  const breakOrders = breakDay / price;
+
+  const dailyRev = orders * price;
+  const monthRev = Math.round(dailyRev * 30);
+  const netProfit = Math.round(monthRev * margin - fixed);
+
+  document.getElementById("rFixed").textContent = `¥${fixed.toLocaleString()}`;
+  document.getElementById("rRentSub").textContent = `其中月房租+物业：¥${monthRent.toLocaleString()}`;
+  document.getElementById("rBreak").textContent = `¥${Math.round(breakDay).toLocaleString()} / 天`;
+  document.getElementById("rBreakOrders").textContent = `每天需成交 ${breakOrders.toFixed(1)} 单保本`;
+  document.getElementById("rRev").textContent = `¥${monthRev.toLocaleString()}`;
+  document.getElementById("rDailyRev").textContent = `日均流水：¥${Math.round(dailyRev).toLocaleString()}`;
+
+  const pEl = document.getElementById("rProfit");
+  const subEl = document.getElementById("rPayback");
+  if (netProfit > 0) {
+    const months = (capex / netProfit).toFixed(1);
+    pEl.style.color = "#34d399";
+    pEl.textContent = `+¥${netProfit.toLocaleString()} / 月`;
+    subEl.textContent = `静态回本约 ${months} 个月（净利率 ${(netProfit/monthRev*100).toFixed(1)}%）`;
+  } else {
+    const burnMonths = Math.max(1, (capex / Math.abs(netProfit)).toFixed(1));
+    pEl.style.color = "#f87171";
+    pEl.textContent = `-¥${Math.abs(netProfit).toLocaleString()} / 月 (亏损!)`;
+    subEl.textContent = `警告：入不敷出，预计约 ${burnMonths} 个月亏光全部本金！`;
+  }
+}
+
+renderCatList();
+recalc();
+animateTide();
+</script>
+</body>
+</html>

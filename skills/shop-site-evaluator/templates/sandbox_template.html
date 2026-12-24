@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>__PAGE_TITLE__</title>
+<style>
+  :root {
+    --bg: #070b14; --panel: #0f172a; --border: rgba(148,163,184,0.18);
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+    --green: #10b981; --red: #ef4444; --gold: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 15% 0%, #13203d 0%, var(--bg) 55%);
+    color: var(--text); line-height: 1.55; padding-bottom: 48px;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50; backdrop-filter: blur(16px);
+    background: rgba(7,11,20,0.88); border-bottom: 1px solid var(--border);
+    padding: 16px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+  }
+  .badge {
+    display: inline-block; font-size: 12px; font-weight: 700; color: #070b14;
+    background: linear-gradient(90deg, #38bdf8, #34d399); padding: 3px 10px; border-radius: 999px;
+  }
+  .topbar h1 { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  .topbar p { font-size: 12.5px; color: var(--muted); }
+  .kpis { display: flex; gap: 12px; flex-wrap: wrap; }
+  .kpi { background: rgba(22,32,56,0.9); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; min-width: 140px; }
+  .kpi .l { font-size: 11px; color: var(--muted); }
+  .kpi .v { font-size: 15.5px; font-weight: 800; margin-top: 2px; }
+  .wrap { max-width: 1340px; margin: 22px auto 0; padding: 0 22px; display: flex; flex-direction: column; gap: 22px; }
+  .card {
+    background: linear-gradient(180deg, rgba(22,32,56,0.78), rgba(15,23,42,0.95));
+    border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+  }
+  .card-hd { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .card-hd h2 { font-size: 16.5px; font-weight: 700; }
+  .grid-score { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+  .grid-calc { display: grid; grid-template-columns: 1.05fr 1.2fr; gap: 22px; }
+  @media (max-width: 980px) { .grid-score, .grid-calc { grid-template-columns: 1fr; } }
+  .cat-list { display: flex; flex-direction: column; gap: 8px; max-height: 500px; overflow-y: auto; }
+  .cat-row {
+    display: grid; grid-template-columns: 34px 1.6fr 110px 125px 82px; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; background: rgba(15,23,42,0.75); border: 1px solid var(--border); cursor: pointer;
+  }
+  .cat-row.active, .cat-row:hover { border-color: var(--accent); background: rgba(30,41,70,0.92); }
+  .rk { width: 25px; height: 25px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: rgba(148,163,184,0.2); }
+  .rk.top { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+  .bar { width: 100%; height: 8px; background: rgba(148,163,184,0.18); border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; }
+  .btn {
+    background: rgba(15,23,42,0.9); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn.active, .btn:hover { color: #fff; border-color: var(--accent); background: rgba(56,189,248,0.18); }
+  .sg { margin-bottom: 12px; }
+  .sh { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .sh strong { color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: #38bdf8; }
+  .rcards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .rbox { background: rgba(7,11,20,0.72); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .rbox .k { font-size: 12px; color: var(--muted); }
+  .rbox .v { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .rbox .s { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; }
+  th { color: #7dd3fc; background: rgba(15,23,42,0.8); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <span class="badge">AI Shop Site Evaluator · 选址沙盘与生死账测算器</span>
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+  </div>
+  <div class="kpis" id="kpiStrip"></div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="card-hd"><h2>📍 周边 500 米真实客群、小区房价与竞品生态底盘</h2></div>
+    <div style="overflow-x:auto;"><table id="surTable"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-hd">
+      <h2>📊 全业态五维量化评分与盈亏判决（点击业态切换雷达解剖）</h2>
+      <span style="font-size:12px;color:var(--muted);">权重：客群25% · 动线20% · 抗虹吸20% · 物业15% · 坪效20%</span>
+    </div>
+    <div class="grid-score">
+      <div class="cat-list" id="catList"></div>
+      <div class="card" style="background:rgba(7,11,20,0.65);padding:16px;">
+        <h3 id="cTitle" style="font-size:16px;margin-bottom:4px;"></h3>
+        <div id="cMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px;"></div>
+        <canvas id="radarCv" width="380" height="255" style="width:100%;height:255px;"></canvas>
+        <div id="cDesc" style="font-size:13px;background:rgba(15,23,42,0.9);padding:12px;border-radius:10px;border:1px solid var(--border);margin-top:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-hd">
+      <h2>🧮 单店盈亏生死账（UE）实时交互测算器</h2>
+      <div id="presetBtns" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="grid-calc">
+      <div>
+        <div class="sg"><div class="sh"><span>签约门店面积（㎡）</span><strong id="vArea"></strong></div><input type="range" id="sArea" min="20" max="260" step="5" oninput="recalc()"/></div>
+        <div class="sg"><div class="sh"><span>日租金单价（元/㎡/天，另含物业费）</span><strong id="vRent"></strong></div><input type="range" id="sRent" min="1.0" max="12.0" step="0.1" oninput="recalc()"/></div>
+        <div class="sg"><div class="sh"><span>月人工+水电+同城投流固定费（元/月）</span><strong id="vStaff"></strong></div><input type="range" id="sStaff" min="6000" max="90000" step="500" oninput="recalc()"/></div>
+        <div class="sg"><div class="sh"><span>扣除耗材/提成/损耗后真实边际毛利率（%）</span><strong id="vMargin"></strong></div><input type="range" id="sMargin" min="15" max="85" step="1" oninput="recalc()"/></div>
+        <div class="sg"><div class="sh"><span>平均客单价（元/单）</span><strong id="vPrice"></strong></div><input type="range" id="sPrice" min="12" max="800" step="2" oninput="recalc()"/></div>
+        <div class="sg"><div class="sh"><span>稳态日均成交单量（单/天）</span><strong id="vOrders"></strong></div><input type="range" id="sOrders" min="2" max="220" step="0.5" oninput="recalc()"/></div>
+        <div class="sg"><div class="sh"><span>前期一次性总投入（万元）</span><strong id="vCapex"></strong></div><input type="range" id="sCapex" min="5" max="120" step="0.5" oninput="recalc()"/></div>
+      </div>
+      <div class="rcards">
+        <div class="rbox"><div class="k">月固定运营总成本（OPEX）</div><div class="v" id="rFixed" style="color:#38bdf8;"></div><div class="s" id="rRentSub"></div></div>
+        <div class="rbox"><div class="k">生死线：日保本营业额 / 单量</div><div class="v" id="rBreak" style="color:#fbbf24;"></div><div class="s" id="rBreakOrd"></div></div>
+        <div class="rbox"><div class="k">稳态预估月营业额</div><div class="v" id="rRev"></div><div class="s" id="rDayRev"></div></div>
+        <div class="rbox"><div class="k">稳态预估月净利润 & 回本周期</div><div class="v" id="rProfit"></div><div class="s" id="rPayback"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const DATA = __SITE_EVAL_JSON__;
+const tp = DATA.target_point || {};
+document.getElementById("hTitle").textContent = tp.name || "开店选址商业沙盘与单店UE算账器";
+document.getElementById("hSub").textContent = tp.exact_building || "";
+document.getElementById("kpiStrip").innerHTML = [
+  ["首选赚钱方案", tp.recommended_top1 || "-", "#34d399"],
+  ["备选方案 Top 2", tp.recommended_top2 || "-", "#38bdf8"],
+  ["基准日租金", (tp.benchmark_rent_per_sqm_day || 3.5) + " 元/㎡/天", "#fbbf24"],
+  ["头号避坑黑洞", (tp.avoid_pitfalls || [])[0] || "-", "#f87171"]
+].map(([l,v,c]) => `<div class="kpi"><div class="l">${l}</div><div class="v" style="color:${c}">${v}</div></div>`).join("");
+
+// 周边表
+const sur = DATA.surroundings || [];
+if (sur.length > 1) {
+  document.getElementById("surTable").innerHTML =
+    `<thead><tr>${sur[0].map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    sur.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+}
+
+// 业态评分
+const rawScores = (DATA.category_scores || []).slice(1).map(r => ({
+  rank: r[0], name: r[1], cat: r[2], area: r[3],
+  dims: [Number(r[4]), Number(r[5]), Number(r[6]), Number(r[7]), Number(r[8])],
+  total: Number(r[9]), verdict: r[10], desc: r[11]
+})).sort((a,b) => b.total - a.total);
+
+function renderCats() {
+  const el = document.getElementById("catList");
+  el.innerHTML = rawScores.map((c, i) => {
+    const col = c.total >= 80 ? "#10b981" : (c.total >= 70 ? "#f59e0b" : "#ef4444");
+    return `<div class="cat-row ${i===0?'active':''}" onclick="pickCat(${i}, this)">
+      <div class="rk ${i<3?'top':''}">${i+1}</div>
+      <div><div style="font-size:13.5px;font-weight:700;">${c.name}</div><div style="font-size:11px;color:var(--muted);">建议面积：${c.area}</div></div>
+      <div class="bar"><i style="width:${c.total}%;background:${col};"></i></div>
+      <div style="font-size:11.5px;color:${col};font-weight:700;text-align:center;">${c.verdict}</div>
+      <div style="text-align:right;font-weight:800;color:${col};">${c.total}分</div>
+    </div>`;
+  }).join("");
+  if (rawScores.length) pickCat(0, el.children[0]);
+}
+
+function pickCat(idx, rowEl) {
+  document.querySelectorAll(".cat-row").forEach(e=>e.classList.remove("active"));
+  if (rowEl) rowEl.classList.add("active");
+  const c = rawScores[idx];
+  const col = c.total >= 80 ? "#34d399" : (c.total >= 70 ? "#fbbf24" : "#f87171");
+  document.getElementById("cTitle").style.color = col;
+  document.getElementById("cTitle").textContent = `${c.name}（${c.total}分）`;
+  document.getElementById("cMeta").textContent = `${c.cat} ｜ 建议面积：${c.area} ｜ ${c.verdict}`;
+  document.getElementById("cDesc").textContent = c.desc;
+  drawRadar(c.dims, col);
+}
+
+function drawRadar(scores, col) {
+  const cv = document.getElementById("radarCv"), ctx = cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const cx = cv.width/2, cy = cv.height/2 + 6, R = 88;
+  const lbs = ["客群匹配","动线截流","抗商场虹吸","物业适配","坪效回本"];
+  for (let lv=1; lv<=4; lv++) {
+    ctx.beginPath();
+    for (let i=0;i<5;i++) {
+      const a = -Math.PI/2 + i*2*Math.PI/5, r = R*(lv/4);
+      i===0 ? ctx.moveTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r) : ctx.lineTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r);
+    }
+    ctx.closePath(); ctx.strokeStyle="rgba(148,163,184,0.2)"; ctx.stroke();
+  }
+  ctx.font="11.5px sans-serif"; ctx.fillStyle="#cbd5e1"; ctx.textAlign="center";
+  for (let i=0;i<5;i++) {
+    const a = -Math.PI/2 + i*2*Math.PI/5;
+    ctx.fillText(`${lbs[i]} ${scores[i]}`, cx+Math.cos(a)*(R+28), cy+Math.sin(a)*(R+18)+4);
+  }
+  ctx.beginPath();
+  for (let i=0;i<5;i++) {
+    const a = -Math.PI/2 + i*2*Math.PI/5, r = R*(scores[i]/100);
+    i===0 ? ctx.moveTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r) : ctx.lineTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r);
+  }
+  ctx.closePath(); ctx.fillStyle=col+"33"; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.stroke();
+}
+
+const propFee = Number(tp.property_fee_per_sqm_month || 10);
+const presets = DATA.presets || [
+  { label:"首选方案", area:75, rent:tp.benchmark_rent_per_sqm_day||3.5, staff:24500, margin:70, price:320, orders:11, capex:24.8 }
+];
+document.getElementById("presetBtns").innerHTML = presets.map((p,i)=>
+  `<button class="btn ${i===0?'active':''}" onclick="loadPreset(${i},this)">${p.label}</button>`
+).join("");
+
+function loadPreset(i, btn) {
+  const p = presets[i];
+  document.getElementById("sArea").value = p.area;
+  document.getElementById("sRent").value = p.rent;
+  document.getElementById("sStaff").value = p.staff;
+  document.getElementById("sMargin").value = p.margin;
+  document.getElementById("sPrice").value = p.price;
+  document.getElementById("sOrders").value = p.orders;
+  document.getElementById("sCapex").value = p.capex;
+  document.querySelectorAll("#presetBtns .btn").forEach(b=>b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  recalc();
+}
+
+function recalc() {
+  const area = +document.getElementById("sArea").value;
+  const rent = +document.getElementById("sRent").value;
+  const staff = +document.getElementById("sStaff").value;
+  const margin = +document.getElementById("sMargin").value / 100;
+  const price = +document.getElementById("sPrice").value;
+  const orders = +document.getElementById("sOrders").value;
+  const capex = +document.getElementById("sCapex").value * 10000;
+  document.getElementById("vArea").textContent = area + " ㎡";
+  document.getElementById("vRent").textContent = rent.toFixed(1) + " 元/㎡/天";
+  document.getElementById("vStaff").textContent = staff.toLocaleString() + " 元";
+  document.getElementById("vMargin").textContent = Math.round(margin*100) + " %";
+  document.getElementById("vPrice").textContent = price + " 元";
+  document.getElementById("vOrders").textContent = orders + " 单/天";
+  document.getElementById("vCapex").textContent = (capex/10000).toFixed(1) + " 万元";
+
+  const mRent = Math.round(area * (rent * 30.4 + propFee));
+  const fixed = mRent + staff;
+  const bDay = (fixed / margin) / 30;
+  const bOrd = bDay / price;
+  const dRev = orders * price;
+  const mRev = Math.round(dRev * 30);
+  const net = Math.round(mRev * margin - fixed);
+
+  document.getElementById("rFixed").textContent = "¥" + fixed.toLocaleString();
+  document.getElementById("rRentSub").textContent = "其中月房租+物业：¥" + mRent.toLocaleString();
+  document.getElementById("rBreak").textContent = "¥" + Math.round(bDay).toLocaleString() + " / 天";
+  document.getElementById("rBreakOrd").textContent = "每天需成交 " + bOrd.toFixed(1) + " 单保本";
+  document.getElementById("rRev").textContent = "¥" + mRev.toLocaleString();
+  document.getElementById("rDayRev").textContent = "日均流水：¥" + Math.round(dRev).toLocaleString();
+  const pel = document.getElementById("rProfit"), sel = document.getElementById("rPayback");
+  if (net > 0) {
+    pel.style.color = "#34d399";
+    pel.textContent = "+¥" + net.toLocaleString() + " / 月";
+    sel.textContent = "静态回本约 " + (capex/net).toFixed(1) + " 个月（净利率 " + (net/mRev*100).toFixed(1) + "%）";
+  } else {
+    pel.style.color = "#f87171";
+    pel.textContent = "-¥" + Math.abs(net).toLocaleString() + " / 月 (亏损)";
+    sel.textContent = "警告：预计约 " + Math.max(1,(capex/Math.abs(net))).toFixed(1) + " 个月亏光本金！";
+  }
+}
+
+renderCats();
+loadPreset(0);
+</script>
+</body>
+</html>
